@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 
 export function Sheet({ open, onClose, title, children }: {
   open: boolean; onClose: () => void; title?: ReactNode; children: ReactNode;
@@ -39,20 +39,51 @@ export function Stepper({ value, onChange, min = 1, max = 1000, step = 5 }: {
   value: number; onChange: (v: number) => void; min?: number; max?: number; step?: number;
 }) {
   const clamp = (v: number) => Math.max(min, Math.min(max, v));
+  // What the box shows while typing. It may be empty or out of range;
+  // only valid numbers reach onChange, and leaving the box tidies it up.
+  const [text, setText] = useState(String(value));
+  useEffect(() => setText(String(value)), [value]);
+
+  // Buttons snap to multiples of `step`: 1 → 5 → 10 and 12 → 10 → 5 → 1.
+  const up = () => onChange(clamp(Math.floor(value / step) * step + step));
+  const down = () => onChange(clamp(Math.ceil(value / step) * step - step));
+
+  // Value when the box was focused: an empty box goes back to it.
+  const before = useRef(value);
+  const commit = () => {
+    const n = parseInt(text, 10);
+    const v = Number.isNaN(n) ? before.current : clamp(n);
+    setText(String(v));
+    if (v !== value) onChange(v);
+  };
+
   return (
     <div className="stepper">
-      <button type="button" className="btn btn-round" onClick={() => onChange(clamp(value - step))} aria-label="Less">−</button>
+      <button type="button" className="btn btn-round" onClick={down} disabled={value <= min} aria-label="Less">−</button>
       <input
         className="stepper-input"
         inputMode="numeric"
-        value={String(value)}
+        pattern="[0-9]*"
+        value={text}
+        onFocus={e => {
+          before.current = value;
+          // Select the number so typing replaces it (deferred so mobile taps don't undo it).
+          const el = e.target;
+          window.setTimeout(() => el.select(), 0);
+        }}
         onChange={e => {
-          const n = parseInt(e.target.value.replace(/\D/g, ''), 10);
-          onChange(Number.isNaN(n) ? min : clamp(n));
+          const digits = e.target.value.replace(/\D/g, '').slice(0, String(max).length);
+          setText(digits);
+          const n = parseInt(digits, 10);
+          if (!Number.isNaN(n) && n >= min && n <= max) onChange(n);
+        }}
+        onBlur={commit}
+        onKeyDown={e => {
+          if (e.key === 'Enter') (e.target as HTMLInputElement).blur();
         }}
         aria-label="XP"
       />
-      <button type="button" className="btn btn-round" onClick={() => onChange(clamp(value + step))} aria-label="More">+</button>
+      <button type="button" className="btn btn-round" onClick={up} disabled={value >= max} aria-label="More">+</button>
     </div>
   );
 }
