@@ -108,16 +108,18 @@ export function EmojiInput({ value, onChange, presets }: {
 export const CHORE_EMOJI = ['🛏️', '🧹', '🍽️', '🗑️', '🐶', '📚', '👕', '📖', '🌿', '⭐', '🚗', '🧺', '🧽', '🛁', '🦷', '🎒', '🏃', '🎹'];
 export const REWARD_EMOJI = ['🍦', '🎮', '🍕', '💎', '🎢', '🎬', '🍩', '🛹', '⚽', '🎟️', '🧸', '💵', '🏆', '🌙'];
 
-export function PinPad({ value, onChange, onSubmit, length = 8, shake }: {
+export function PinPad({ value, onChange, onSubmit, length = 8, shake, placeholder = 'Enter PIN' }: {
   value: string; onChange: (v: string) => void; onSubmit: () => void; length?: number; shake?: boolean;
+  placeholder?: string;
 }) {
   const press = (d: string) => value.length < length && onChange(value + d);
+  // One dot per digit typed, so the pad never hints at a fixed PIN length.
   return (
     <div className={`pinpad ${shake ? 'shake' : ''}`}>
-      <div className="pin-dots" aria-label={`${value.length} digits entered`}>
-        {Array.from({ length: Math.max(4, value.length) }).map((_, i) => (
-          <span key={i} className={`pin-dot ${i < value.length ? 'on' : ''}`} />
-        ))}
+      <div className="pin-dots" aria-live="polite" aria-label={`${value.length} digits entered`}>
+        {value.length === 0
+          ? <span className="pin-placeholder">{placeholder}</span>
+          : Array.from({ length: value.length }).map((_, i) => <span key={i} className="pin-dot on" />)}
       </div>
       <div className="pin-keys">
         {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map(d => (

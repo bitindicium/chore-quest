@@ -70,7 +70,14 @@ export function Join() {
         ) : (
           <p className="muted center small">A parent enters the PIN once to link this phone.</p>
         )}
-        <PinPad value={pin} onChange={setPin} onSubmit={submit} shake={shake} />
+        <PinPad
+          value={pin}
+          onChange={setPin}
+          onSubmit={submit}
+          shake={shake}
+          placeholder="Parent PIN · 4–8 digits"
+        />
+        <p className="muted center small">The same PIN you picked when you set up the quest. Type all of it, then tap GO.</p>
         {error && <div className="error-text center">{error}</div>}
         {busy && <div className="muted center small">Checking…</div>}
       </div>
