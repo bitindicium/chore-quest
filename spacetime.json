@@ -1,0 +1,5 @@
+{
+  "database": "chore-quest-ckeoox",
+  "server": "maincloud",
+  "module-path": "./spacetimedb"
+}

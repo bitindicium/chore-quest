@@ -1,0 +1,9 @@
+node_modules
+dist
+dev-dist
+*.local
+.env.development.local
+.DS_Store
+spacetimedb/node_modules
+spacetime.local.json
+tsconfig.tsbuildinfo
